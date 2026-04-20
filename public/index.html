@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mundo de Monstruos 🐉</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a1a;
+    --bg2: #111128;
+    --bg3: #1a1a3a;
+    --panel: #12122a;
+    --border: #2a2a5a;
+    --accent: #7c6df5;
+    --accent2: #f5a623;
+    --accent3: #4ade80;
+    --accent4: #f87171;
+    --text: #e8e8ff;
+    --muted: #8888aa;
+    --pixel: 'Press Start 2P', monospace;
+    --body: 'Nunito', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--body);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .stars {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 70%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 40%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 10%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 60%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 20% 90%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 60% 85%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 35%, #fff 0%, transparent 100%),
+      radial-gradient(1px 1px at 45% 55%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 15% 45%, rgba(255,255,255,0.5) 0%, transparent 100%);
+  }
+
+  #app { position: relative; z-index: 1; max-width: 900px; margin: 0 auto; padding: 16px; }
+
+  .title-bar {
+    text-align: center;
+    padding: 24px 16px 16px;
+    font-family: var(--pixel);
+    font-size: 18px;
+    color: var(--accent2);
+    text-shadow: 3px 3px 0 #7c3d00, -1px -1px 0 #7c3d00;
+    letter-spacing: 2px;
+  }
+  .title-sub { font-family: var(--body); color: var(--muted); font-size: 13px; margin-top: 6px; }
+
+  /* PANTALLA DE CREACIÓN */
+  #screen-crear {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    margin-top: 16px;
+  }
+  .crear-titulo {
+    font-family: var(--pixel);
+    font-size: 12px;
+    color: var(--accent);
+    margin-bottom: 24px;
+    text-align: center;
+  }
+  .input-group { margin-bottom: 20px; }
+  .input-group label { display: block; font-size: 14px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+  .input-group input {
+    width: 100%; padding: 12px 16px; background: var(--bg3);
+    border: 2px solid var(--border); border-radius: 8px;
+    color: var(--text); font-family: var(--body); font-size: 16px;
+  }
+  .input-group input:focus { outline: none; border-color: var(--accent); }
+
+  .clase-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .clase-btn {
+    padding: 16px 12px; background: var(--bg3); border: 2px solid var(--border);
+    border-radius: 12px; cursor: pointer; text-align: center;
+    transition: all 0.2s; color: var(--text);
+  }
+  .clase-btn:hover { border-color: var(--accent); background: var(--bg2); }
+  .clase-btn.selected { border-color: var(--accent); background: rgba(124,109,245,0.15); }
+  .clase-btn .clase-emoji { font-size: 28px; display: block; margin-bottom: 6px; }
+  .clase-btn .clase-nombre { font-family: var(--pixel); font-size: 8px; color: var(--accent2); }
+  .clase-btn .clase-desc { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  .btn-primario {
+    width: 100%; padding: 14px; margin-top: 24px;
+    background: var(--accent); border: none; border-radius: 10px;
+    color: white; font-family: var(--pixel); font-size: 10px;
+    cursor: pointer; transition: all 0.2s; letter-spacing: 1px;
+  }
+  .btn-primario:hover { background: #6a5ce0; transform: translateY(-2px); }
+  .btn-primario:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* PANTALLA DE JUEGO */
+  #screen-juego { display: none; }
+
+  .game-layout {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 680px) {
+    .game-layout { grid-template-columns: 1fr; }
+  }
+
+  /* PANEL HÉROE */
+  .heroe-panel {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    height: fit-content;
+  }
+
+  .heroe-avatar {
+    width: 72px; height: 72px;
+    background: var(--bg3);
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px; margin: 0 auto 12px;
+  }
+
+  .heroe-nombre {
+    font-family: var(--pixel); font-size: 9px;
+    color: var(--accent2); text-align: center; margin-bottom: 4px;
+  }
+  .heroe-clase { color: var(--muted); font-size: 12px; text-align: center; margin-bottom: 16px; }
+
+  .stat-bar { margin-bottom: 10px; }
+  .stat-label {
+    display: flex; justify-content: space-between;
+    font-size: 11px; font-weight: 700; margin-bottom: 4px;
+  }
+  .stat-label span:first-child { color: var(--muted); }
+  .bar-bg { background: var(--bg3); border-radius: 4px; height: 8px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+  .bar-vida { background: var(--accent3); }
+  .bar-exp { background: var(--accent); }
+
+  .nivel-badge {
+    background: var(--accent2);
+    color: #7c3d00;
+    font-family: var(--pixel);
+    font-size: 8px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    text-align: center;
+    margin: 12px 0;
+  }
+
+  .inventario-titulo {
+    font-family: var(--pixel); font-size: 8px;
+    color: var(--accent); margin: 16px 0 10px;
+  }
+  .inventario-lista { list-style: none; }
+  .inventario-lista li {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 7px 10px;
+    font-size: 12px; margin-bottom: 6px;
+    display: flex; align-items: center; gap: 8px;
+    cursor: pointer; transition: border-color 0.2s;
+  }
+  .inventario-lista li:hover { border-color: var(--accent2); }
+  .inventario-vacio { color: var(--muted); font-size: 12px; text-align: center; padding: 8px; }
+
+  /* PANEL MONSTRUO (visible en batalla) */
+  .monstruo-panel {
+    background: rgba(248,113,113,0.05);
+    border: 2px solid rgba(248,113,113,0.3);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .monstruo-panel.visible { display: block; }
+  .monstruo-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .monstruo-emoji { font-size: 32px; }
+  .monstruo-nombre { font-family: var(--pixel); font-size: 9px; color: var(--accent4); }
+  .monstruo-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* PANEL NARRACIÓN */
+  .narracion-panel {
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    min-height: 500px;
+  }
+
+  .narracion-scroll {
+    flex: 1; overflow-y: auto; padding-right: 4px;
+    max-height: 320px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+
+  .msg {
+    margin-bottom: 16px;
+    animation: fadeIn 0.3s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  .msg-narrador {
+    background: var(--bg3);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    color: var(--text);
+  }
+  .msg-jugador {
+    background: rgba(124,109,245,0.1);
+    border-left: 3px solid var(--accent2);
+    border-radius: 0 10px 10px 0;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--accent2);
+  }
+  .msg-sistema {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    font-style: italic;
+    padding: 4px;
+  }
+
+  .typing-indicator {
+    display: none;
+    padding: 12px 14px;
+    background: var(--bg3);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 10px 10px 0;
+    margin-bottom: 16px;
+  }
+  .typing-indicator.visible { display: flex; align-items: center; gap: 4px; }
+  .typing-dot {
+    width: 6px; height: 6px; background: var(--accent);
+    border-radius: 50%; animation: typing 1s infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing { 0%,60%,100% { transform: translateY(0); } 30% { transform: translateY(-6px); } }
+
+  .opciones-container { margin-top: 16px; pointer-events: auto; }
+  .opcion-btn {
+    width: 100%; padding: 11px 16px; margin-bottom: 8px;
+    background: var(--bg3); border: 2px solid var(--border);
+    border-radius: 10px; color: var(--text);
+    font-family: var(--body); font-size: 13px; font-weight: 600;
+    cursor: pointer; text-align: left; transition: all 0.2s;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .opcion-btn:hover { border-color: var(--accent); background: rgba(124,109,245,0.1); transform: translateX(4px); }
+  .opcion-num {
+    background: var(--accent); color: white;
+    width: 22px; height: 22px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 800; flex-shrink: 0;
+  }
+
+  .input-libre {
+    display: flex; gap: 8px; margin-top: 8px;
+  }
+  .input-libre input {
+    flex: 1; padding: 10px 14px;
+    background: var(--bg3); border: 2px solid var(--border);
+    border-radius: 10px; color: var(--text);
+    font-family: var(--body); font-size: 13px;
+  }
+  .input-libre input:focus { outline: none; border-color: var(--accent); }
+  .input-libre button {
+    padding: 10px 16px; background: var(--accent);
+    border: none; border-radius: 10px; color: white;
+    cursor: pointer; font-size: 16px; transition: all 0.2s;
+  }
+  .input-libre button:hover { background: #6a5ce0; }
+
+  /* EFECTO DE DAÑO */
+  .damage-flash {
+    animation: damageFlash 0.5s ease;
+  }
+  @keyframes damageFlash {
+    0% { background: rgba(248,113,113,0.3); }
+    100% { background: transparent; }
+  }
+
+  /* PANTALLA GAME OVER */
+  #screen-gameover {
+    display: none;
+    text-align: center;
+    padding: 60px 32px;
+    background: var(--panel);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    margin-top: 16px;
+  }
+  .gameover-titulo { font-family: var(--pixel); font-size: 20px; color: var(--accent4); margin-bottom: 16px; }
+  .gameover-sub { color: var(--muted); font-size: 16px; margin-bottom: 32px; }
+  .btn-reiniciar {
+    padding: 14px 32px; background: var(--accent);
+    border: none; border-radius: 10px;
+    color: white; font-family: var(--pixel); font-size: 10px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-reiniciar:hover { background: #6a5ce0; transform: translateY(-2px); }
+
+  /* TOOLTIP uso objeto */
+  .usar-hint { font-size: 11px; color: var(--muted); text-align: center; margin-top: 4px; }
+
+  #btn-voz {
+    padding: 6px 14px;
+    background: transparent;
+    border: 1.5px solid #7c6df5;
+    border-radius: 8px;
+    color: #7c6df5;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  #btn-voz.activo {
+    background: #7c6df5;
+    color: white;
+  }
+
+  /* NOTIFICACIÓN */
+  .notif {
+    position: fixed; top: 20px; right: 20px; z-index: 100;
+    background: var(--accent3); color: #052e16;
+    padding: 12px 20px; border-radius: 10px;
+    font-weight: 700; font-size: 14px;
+    animation: notifSlide 0.3s ease;
+    display: none;
+  }
+  .notif.visible { display: block; }
+  @keyframes notifSlide { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+  .separador {
+    border: none; border-top: 1px solid var(--border);
+    margin: 12px 0;
+  }
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div id="app">
+
+  <div class="title-bar">
+    🐉 MUNDO DE MONSTRUOS
+    <div class="title-sub">Una Aventura creada por JuanSe con Papa</div>
+  </div>
+
+  <!-- PANTALLA CREAR HÉROE -->
+  <div id="screen-crear">
+    <div class="crear-titulo">✨ CREA TU HÉROE ✨</div>
+
+    <div class="input-group">
+      <label>¿Cómo se llama tu héroe?</label>
+      <input type="text" id="input-nombre" placeholder="Escribe un nombre épico..." maxlength="20" />
+    </div>
+
+    <div class="input-group">
+      <label>Elige tu clase:</label>
+      <div class="clase-grid">
+        <div class="clase-btn" data-clase="Guerrero" onclick="seleccionarClase(this)">
+          <span class="clase-emoji">⚔️</span>
+          <div class="clase-nombre">GUERRERO</div>
+          <div class="clase-desc">Fuerte y valiente. Experto en espadas</div>
+        </div>
+        <div class="clase-btn" data-clase="Mago" onclick="seleccionarClase(this)">
+          <span class="clase-emoji">🧙</span>
+          <div class="clase-nombre">MAGO</div>
+          <div class="clase-desc">Lanza hechizos poderosos y misteriosos</div>
+        </div>
+        <div class="clase-btn" data-clase="Arquero" onclick="seleccionarClase(this)">
+          <span class="clase-emoji">🏹</span>
+          <div class="clase-nombre">ARQUERO</div>
+          <div class="clase-desc">Veloz y preciso. Nunca falla un tiro</div>
+        </div>
+        <div class="clase-btn" data-clase="Druida" onclick="seleccionarClase(this)">
+          <span class="clase-emoji">🌿</span>
+          <div class="clase-nombre">DRUIDA</div>
+          <div class="clase-desc">Habla con animales y controla la naturaleza</div>
+        </div>
+        <div class="clase-btn" data-clase="Apex" onclick="seleccionarClase(this)">
+          <span class="clase-emoji">🚴</span>
+          <div class="clase-nombre">APEX</div>
+          <div class="clase-desc">Velocista en bicicleta, esquiva todo</div>
+        </div>
+        <div class="clase-btn" data-clase="Mimi" onclick="seleccionarClase(this)">
+          <span class="clase-emoji">🤸</span>
+          <div class="clase-nombre">MIMI</div>
+          <div class="clase-desc">Maestra del parkour, salta sobre los enemigos</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primario" onclick="crearHeroe()">⚔️ COMENZAR AVENTURA</button>
+  </div>
+
+  <!-- PANTALLA JUEGO -->
+  <div id="screen-juego">
+    <div class="game-layout">
+
+      <!-- PANEL IZQUIERDO: HÉROE -->
+      <div>
+        <div class="heroe-panel">
+          <div class="heroe-avatar" id="heroe-avatar">⚔️</div>
+          <div class="heroe-nombre" id="heroe-nombre-display">HÉROE</div>
+          <div class="heroe-clase" id="heroe-clase-display">Clase</div>
+
+          <div class="nivel-badge" id="nivel-display">NIVEL 1</div>
+
+          <div class="stat-bar">
+            <div class="stat-label">
+              <span>❤️ VIDA</span>
+              <span id="vida-texto">100/100</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill bar-vida" id="vida-bar" style="width:100%"></div>
+            </div>
+          </div>
+
+          <div class="stat-bar">
+            <div class="stat-label">
+              <span>⭐ EXP</span>
+              <span id="exp-texto">0/100</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill bar-exp" id="exp-bar" style="width:0%"></div>
+            </div>
+          </div>
+
+          <hr class="separador">
+
+          <div class="inventario-titulo">🎒 MOCHILA</div>
+          <ul class="inventario-lista" id="inventario-lista">
+            <li class="inventario-vacio">Vacía... busca objetos!</li>
+          </ul>
+          <div class="usar-hint">Toca un objeto para usarlo</div>
+        </div>
+      </div>
+
+      <!-- PANEL DERECHO: JUEGO -->
+      <div>
+        <!-- Monstruo en batalla -->
+        <div class="monstruo-panel" id="monstruo-panel">
+          <div class="monstruo-header">
+            <span class="monstruo-emoji" id="monstruo-emoji">👾</span>
+            <div>
+              <div class="monstruo-nombre" id="monstruo-nombre">???</div>
+              <div class="monstruo-desc" id="monstruo-desc">...</div>
+            </div>
+          </div>
+          <div class="stat-bar">
+            <div class="stat-label">
+              <span>💀 VIDA MONSTRUO</span>
+              <span id="monstruo-vida-texto">100/100</span>
+            </div>
+            <div class="bar-bg">
+              <div class="bar-fill" id="monstruo-vida-bar" style="width:100%;background:#f87171"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Imagen de aventura -->
+        <div id="imagen-panel" style="display:none; margin-bottom:12px; border-radius:12px; overflow:hidden; border:1.5px solid #2a2a5a;">
+          <div id="svg-ilustracion"></div>
+          <div id="imagen-loading" style="display:none;"></div>
+        </div>
+
+        <!-- Narración -->
+        <div class="narracion-panel">
+          <div style="display:flex; justify-content:flex-end; margin-bottom:8px;">
+            <button id="btn-voz" onclick="toggleVoz()" title="Activar/desactivar narración">🔊 Voz</button>
+          </div>
+          <div class="narracion-scroll" id="narracion-scroll">
+            <div class="typing-indicator" id="typing">
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+              <div class="typing-dot"></div>
+            </div>
+          </div>
+
+          <hr class="separador">
+
+          <div class="opciones-container" id="opciones-container"></div>
+
+          <div class="input-libre">
+            <input type="text" id="input-accion" placeholder="O escribe tu propia acción..." maxlength="100" />
+            <button onclick="enviarAccionLibre()">➤</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GAME OVER -->
+  <div id="screen-gameover">
+    <div class="gameover-titulo">💀 GAME OVER 💀</div>
+    <div class="gameover-sub" id="gameover-msg">Tu héroe cayó en batalla...</div>
+    <button class="btn-reiniciar" onclick="reiniciar()">🔄 NUEVA AVENTURA</button>
+  </div>
+
+</div>
+
+<div class="notif" id="notif"></div>
+
+<script>
+let heroe = null;
+let monstruoActual = null;
+let fase = 'exploracion';
+let historialMensajes = [];
+let opcionesActuales = [];
+let esperandoRespuesta = false;
+
+const claseEmojis = { Guerrero: '⚔️', Mago: '🧙', Arquero: '🏹', Druida: '🌿', Apex: '🚴', Mimi: '🤸' };
+const claseVida = { Guerrero: 120, Mago: 80, Arquero: 90, Druida: 100, Apex: 95, Mimi: 90 };
+
+function seleccionarClase(btn) {
+  document.querySelectorAll('.clase-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function mostrarNotif(msg) {
+  const n = document.getElementById('notif');
+  n.textContent = msg;
+  n.classList.add('visible');
+  setTimeout(() => n.classList.remove('visible'), 3000);
+}
+
+function crearHeroe() {
+  const nombre = document.getElementById('input-nombre').value.trim();
+  const claseBtn = document.querySelector('.clase-btn.selected');
+  if (!nombre) { alert('¡Ponle nombre a tu héroe!'); return; }
+  if (!claseBtn) { alert('¡Elige una clase!'); return; }
+
+  const clase = claseBtn.dataset.clase;
+  const vidaMax = claseVida[clase];
+
+  heroe = {
+    nombre, clase,
+    vida: vidaMax, vidaMax,
+    nivel: 1, exp: 0, expMax: 100,
+    inventario: ['Poción de Vida x1']
+  };
+
+  document.getElementById('screen-crear').style.display = 'none';
+  document.getElementById('screen-juego').style.display = 'block';
+
+  actualizarPanelHeroe();
+  iniciarAventura();
+}
+
+function actualizarPanelHeroe() {
+  document.getElementById('heroe-avatar').textContent = claseEmojis[heroe.clase];
+  document.getElementById('heroe-nombre-display').textContent = heroe.nombre.toUpperCase();
+  document.getElementById('heroe-clase-display').textContent = `${heroe.clase} Nivel ${heroe.nivel}`;
+  document.getElementById('nivel-display').textContent = `NIVEL ${heroe.nivel}`;
+
+  const vidaPct = Math.max(0, Math.round((heroe.vida / heroe.vidaMax) * 100));
+  document.getElementById('vida-bar').style.width = vidaPct + '%';
+  document.getElementById('vida-texto').textContent = `${heroe.vida}/${heroe.vidaMax}`;
+
+  const expPct = Math.round((heroe.exp / heroe.expMax) * 100);
+  document.getElementById('exp-bar').style.width = expPct + '%';
+  document.getElementById('exp-texto').textContent = `${heroe.exp}/${heroe.expMax}`;
+
+  const lista = document.getElementById('inventario-lista');
+  if (heroe.inventario.length === 0) {
+    lista.innerHTML = '<li class="inventario-vacio">Vacía... busca objetos!</li>';
+  } else {
+    lista.innerHTML = heroe.inventario.map((item, i) =>
+      `<li onclick="usarObjeto(${i})"><span>🎁</span> ${item}</li>`
+    ).join('');
+  }
+}
+
+function actualizarMonstruo() {
+  const panel = document.getElementById('monstruo-panel');
+  if (!monstruoActual) {
+    panel.classList.remove('visible');
+    return;
+  }
+  if (monstruoActual.vida > 0) {
+    panel.classList.add('visible');
+  }
+  document.getElementById('monstruo-emoji').textContent = monstruoActual.emoji || '👾';
+  document.getElementById('monstruo-nombre').textContent = monstruoActual.nombre;
+  document.getElementById('monstruo-desc').textContent = monstruoActual.descripcion;
+  const pct = Math.max(0, Math.round((monstruoActual.vida / monstruoActual.vidaMax) * 100));
+  document.getElementById('monstruo-vida-bar').style.width = pct + '%';
+  document.getElementById('monstruo-vida-texto').textContent = `${monstruoActual.vida}/${monstruoActual.vidaMax}`;
+}
+
+function usarObjeto(idx) {
+  if (esperandoRespuesta) return;
+  const obj = heroe.inventario[idx];
+  if (!obj) return;
+
+  const nombre = obj.toLowerCase();
+  let mensaje = '';
+
+  if (nombre.includes('poción de vida') || nombre.includes('pocion de vida') ||
+      nombre.includes('frasco de agua') || nombre.includes('elixir') ||
+      nombre.includes('bebida') || nombre.includes('hierba') ||
+      nombre.includes('fruto') || nombre.includes('poción')) {
+    const cura = 40;
+    heroe.vida = Math.min(heroe.vidaMax, heroe.vida + cura);
+    mensaje = `✨ Usaste ${obj}. Recuperaste ${cura} de vida!`;
+  } else if (nombre.includes('amuleto') || nombre.includes('cristal') ||
+             nombre.includes('anillo') || nombre.includes('gema')) {
+    heroe.exp = Math.min(heroe.expMax - 1, heroe.exp + 20);
+    mensaje = `✨ Usaste ${obj}. Su magia te da energía! +20 EXP`;
+  } else if (nombre.includes('espada') || nombre.includes('arma') ||
+             nombre.includes('escudo') || nombre.includes('daga')) {
+    mensaje = `⚔️ Equipaste ${obj}. ¡Listo para la batalla!`;
+    actualizarPanelHeroe();
+    agregarMensajeSistema(mensaje);
+    return;
+  } else {
+    mensaje = `✨ Usaste ${obj}. ¡Algo mágico pasó!`;
+  }
+
+  heroe.inventario.splice(idx, 1);
+  actualizarPanelHeroe();
+  agregarMensajeSistema(mensaje);
+}
+
+function agregarMensaje(texto, tipo) {
+  const scroll = document.getElementById('narracion-scroll');
+  const typing = document.getElementById('typing');
+  const div = document.createElement('div');
+  div.className = `msg msg-${tipo}`;
+  div.textContent = tipo === 'narrador' ? '' : texto;
+  scroll.insertBefore(div, typing);
+  scroll.scrollTop = scroll.scrollHeight;
+  return div;
+}
+
+function agregarMensajeSistema(texto) {
+  const scroll = document.getElementById('narracion-scroll');
+  const typing = document.getElementById('typing');
+  const div = document.createElement('div');
+  div.className = 'msg msg-sistema';
+  div.textContent = texto;
+  scroll.insertBefore(div, typing);
+  scroll.scrollTop = scroll.scrollHeight;
+}
+
+function mostrarOpciones(texto) {
+  const container = document.getElementById('opciones-container');
+  container.innerHTML = '';
+
+  const lineas = texto.split('\n');
+  const opciones = [];
+
+  for (const linea of lineas) {
+    const match = linea.match(/^(\d)\.\s*(.+)/);
+    if (match) {
+      const textoOpcion = match[2].trim().replace(/\*\*/g, '');
+      if (textoOpcion.length > 8) {
+        opciones.push({ num: match[1], texto: textoOpcion });
+      }
+    }
+  }
+
+  opcionesActuales = opciones;
+
+  opciones.forEach(op => {
+    const btn = document.createElement('button');
+    btn.className = 'opcion-btn';
+    btn.innerHTML = `<span class="opcion-num">${op.num}</span> ${op.texto}`;
+    btn.addEventListener('click', () => elegirOpcion(op));
+    container.appendChild(btn);
+  });
+}
+
+async function iniciarAventura() {
+  agregarMensajeSistema('✨ El narrador mágico está preparando tu aventura...');
+  const intro = `¡Hola, ${heroe.nombre} el ${heroe.clase}! Tu aventura comienza ahora. Eres un valiente héroe que acaba de llegar al pueblo de Piedra Azul, donde los habitantes están asustados por extraños monstruos en el bosque cercano.`;
+  historialMensajes.push({ role: 'user', content: intro });
+  await narrar();
+}
+
+async function elegirOpcion(opcion) {
+  if (esperandoRespuesta) return;
+  agregarMensaje(`${opcion.num}. ${opcion.texto}`, 'jugador');
+  historialMensajes.push({ role: 'user', content: `Elijo la opción ${opcion.num}: ${opcion.texto}` });
+
+  if (opcion.texto.toLowerCase().includes('batallar') || opcion.texto.toLowerCase().includes('atacar') || opcion.texto.toLowerCase().includes('luchar') || opcion.texto.toLowerCase().includes('pelear') || monstruoActual) {
+    if (!monstruoActual && opcion.texto.toLowerCase().includes('explorar')) {
+      await generarMonstruo();
+    }
+    fase = 'batalla';
+  }
+
+  await narrar();
+}
+
+async function enviarAccionLibre() {
+  const input = document.getElementById('input-accion');
+  const texto = input.value.trim();
+  if (!texto || esperandoRespuesta) return;
+  input.value = '';
+  agregarMensaje(texto, 'jugador');
+  historialMensajes.push({ role: 'user', content: texto });
+  await narrar();
+}
+
+async function generarMonstruo() {
+  const tipos = ['fuego', 'agua', 'sombra', 'hielo', 'veneno', 'roca'];
+  const tipo = tipos[Math.floor(Math.random() * tipos.length)];
+  try {
+    const res = await fetch('/api/generar-monstruo', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ tipo, nivel: heroe.nivel })
+    });
+    monstruoActual = await res.json();
+    actualizarMonstruo();
+  } catch (e) {
+    monstruoActual = { nombre: 'Goblin Feroz', vidaMax: 60, vida: 60, descripcion: 'Un goblin muy enojado', emoji: '👺', debilidad: 'luz', recompensa: 'Poción de Vida' };
+    actualizarMonstruo();
+  }
+}
+
+async function narrar() {
+  if (esperandoRespuesta) return;
+  esperandoRespuesta = true;
+
+  document.getElementById('opciones-container').innerHTML = '';
+  document.getElementById('typing').classList.add('visible');
+  const scroll = document.getElementById('narracion-scroll');
+  scroll.scrollTop = scroll.scrollHeight;
+
+  try {
+    const res = await fetch('/api/narrar', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        mensajes: historialMensajes,
+        heroe, monstruo: monstruoActual, fase
+      })
+    });
+
+    document.getElementById('typing').classList.remove('visible');
+
+    // Crear el div ANTES de leer el stream
+    const msgDiv = document.createElement('div');
+    msgDiv.className = 'msg msg-narrador';
+    msgDiv.style.color = '#e8e8ff';
+    msgDiv.style.minHeight = '20px';
+    msgDiv.textContent = '';
+    const typing = document.getElementById('typing');
+    scroll.insertBefore(msgDiv, typing);
+    scroll.scrollTop = scroll.scrollHeight;
+
+    let textoCompleto = '';
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const lines = decoder.decode(value).split('\n');
+      for (const line of lines) {
+        if (line.startsWith('data: ') && !line.includes('[DONE]')) {
+          try {
+            const data = JSON.parse(line.slice(6));
+            console.log('[STREAM] chunk recibido:', data);
+            if (data.texto) {
+              textoCompleto += data.texto;
+              msgDiv.textContent = textoCompleto;
+              scroll.scrollTop = scroll.scrollHeight;
+            }
+            if (data.imagenPrompt) {
+              mostrarImagen(data.imagenPrompt);
+            }
+          } catch(e) {}
+        }
+      }
+    }
+
+    if (textoCompleto.trim()) {
+      historialMensajes.push({ role: 'assistant', content: textoCompleto });
+      procesarRespuesta(textoCompleto);
+      mostrarOpciones(textoCompleto);
+      leerTexto(textoCompleto);
+    } else {
+      msgDiv.textContent = '⚠️ El narrador no respondió. Verifica que ANTHROPIC_API_KEY esté configurada en el .env';
+      mostrarOpciones('1. Intentar de nuevo\n2. Explorar\n3. Descansar');
+    }
+
+  } catch(e) {
+    document.getElementById('typing').classList.remove('visible');
+    console.error('Error narrar:', e);
+    agregarMensajeSistema('❌ Error: ' + e.message + ' — ¿Está corriendo el servidor?');
+  } finally {
+    esperandoRespuesta = false;
+  }
+}
+
+function procesarRespuesta(texto) {
+  const dañoMatch = texto.match(/DAÑO:\s*(\d+)/i);
+  if (dañoMatch && monstruoActual) {
+    const daño = parseInt(dañoMatch[1]);
+    monstruoActual.vida = Math.max(0, monstruoActual.vida - daño);
+    actualizarMonstruo();
+
+    if (monstruoActual.vida <= 0) {
+      victoria();
+      return;
+    }
+
+    const dañoRecibido = Math.floor(Math.random() * 15) + 5;
+    heroe.vida = Math.max(0, heroe.vida - dañoRecibido);
+    actualizarPanelHeroe();
+    agregarMensajeSistema(`💢 El monstruo te ataca! Pierdes ${dañoRecibido} de vida.`);
+
+    if (heroe.vida <= 0) {
+      gameOver();
+      return;
+    }
+  }
+
+  if (texto.toLowerCase().includes('encuentras') || texto.toLowerCase().includes('aparece un') || texto.toLowerCase().includes('aparece una') || texto.toLowerCase().includes('monstruo')) {
+    if (!monstruoActual && fase !== 'batalla') {
+      generarMonstruo();
+      fase = 'batalla';
+    }
+  }
+  const textoLower = texto.toLowerCase();
+  const esVictoriaReal = (
+    textoLower.includes('has derrotado') ||
+    textoLower.includes('batalla completada') ||
+    textoLower.includes('monstruo ha sido derrotado') ||
+    textoLower.includes('monstruo cae') ||
+    textoLower.includes('batalla con éxito') ||
+    (textoLower.includes('victoria') && textoLower.includes('recompensa'))
+  );
+  if (esVictoriaReal && monstruoActual) victoria();
+
+  const patronesObjeto = [
+    /obtuviste (?:un|una) ([^.!,\n*]+)/gi,
+    /encontraste (?:un|una) ([^.!,\n*]+)/gi,
+    /recibes (?:un|una) ([^.!,\n*]+)/gi,
+    /recompensa[:\s]+([^.!,\n*]+)/gi,
+    /\*\*([^*]+)\*\* que brilla/gi,
+    /objeto[:\s]+([^.!,\n*]+)/gi
+  ];
+
+  for (const patron of patronesObjeto) {
+    let match;
+    while ((match = patron.exec(texto)) !== null) {
+      const objeto = match[1].trim()
+        .replace(/\*\*/g, '')
+        .replace(/^(un|una)\s+/i, '')
+        .trim();
+      if (objeto.length > 2 && objeto.length < 50 && !heroe.inventario.includes(objeto)) {
+        heroe.inventario.push(objeto);
+        console.log('[INVENTARIO] objeto agregado:', objeto);
+        mostrarNotif('🎁 ¡Nuevo objeto: ' + objeto + '!');
+      }
+    }
+  }
+  actualizarPanelHeroe();
+}
+
+function victoria() {
+  const recompensa = monstruoActual?.recompensa || 'Poción de Vida';
+  const expGanada = 30 + heroe.nivel * 10;
+  heroe.exp += expGanada;
+  heroe.inventario.push(recompensa);
+
+  agregarMensajeSistema(`🏆 ¡Victoria! +${expGanada} EXP. Encontraste: ${recompensa}`);
+  mostrarNotif(`¡Victoria! Ganaste ${recompensa}!`);
+
+  if (heroe.exp >= heroe.expMax) {
+    heroe.nivel++;
+    heroe.exp = heroe.exp - heroe.expMax;
+    heroe.expMax = Math.round(heroe.expMax * 1.5);
+    heroe.vidaMax += 20;
+    heroe.vida = heroe.vidaMax;
+    mostrarNotif(`🌟 ¡Subiste al nivel ${heroe.nivel}!`);
+    agregarMensajeSistema(`🌟 ¡SUBISTE DE NIVEL! Ahora eres nivel ${heroe.nivel}!`);
+  }
+
+  monstruoActual = null;
+  fase = 'exploracion';
+  actualizarPanelHeroe();
+  actualizarMonstruo();
+}
+
+function gameOver() {
+  document.getElementById('screen-juego').style.display = 'none';
+  document.getElementById('screen-gameover').style.display = 'block';
+  document.getElementById('gameover-msg').textContent =
+    `${heroe.nombre} llegó al nivel ${heroe.nivel} y encontró ${heroe.inventario.length} objetos. ¡Fue una aventura épica!`;
+}
+
+function reiniciar() {
+  heroe = null;
+  monstruoActual = null;
+  fase = 'exploracion';
+  historialMensajes = [];
+  opcionesActuales = [];
+  document.getElementById('screen-gameover').style.display = 'none';
+  document.getElementById('screen-crear').style.display = 'block';
+  document.getElementById('narracion-scroll').innerHTML = '<div class="typing-indicator" id="typing"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+  document.getElementById('input-nombre').value = '';
+  document.querySelectorAll('.clase-btn').forEach(b => b.classList.remove('selected'));
+}
+
+document.getElementById('input-accion').addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') enviarAccionLibre();
+});
+
+function mostrarImagen(texto) {
+  const panel = document.getElementById('imagen-panel');
+  const loading = document.getElementById('imagen-loading');
+  panel.style.display = 'block';
+  if (loading) loading.style.display = 'none';
+
+  const t = texto.toLowerCase();
+  const esBatalla = t.includes('atac') || t.includes('golpe') || t.includes('espada') || t.includes('lucha') || t.includes('daño');
+  const esBosque  = t.includes('bosque') || t.includes('árbol') || t.includes('planta');
+  const esNieve   = t.includes('hielo') || t.includes('nieve') || t.includes('frio') || t.includes('cristal');
+  const esFuego   = t.includes('fuego') || t.includes('llama') || t.includes('dragon') || t.includes('ardien');
+  const esOscuro  = t.includes('sombra') || t.includes('oscur') || t.includes('noche') || t.includes('tiniebla');
+  const esTesoro  = t.includes('oro') || t.includes('tesoro') || t.includes('victoria') || t.includes('recompensa');
+  const esPueblo  = t.includes('pueblo') || t.includes('aldea') || t.includes('ciudad') || t.includes('tienda');
+
+  let cfg;
+  if (esFuego)       cfg = { sky:'#1a0000', ground:'#3d0000', mtn:'#5c0000', accent:'#ff4500', accent2:'#ff8c00', stars:'#ffcc44', emoji:'🔥🐉🔥', label:'Zona de Fuego' };
+  else if (esNieve)  cfg = { sky:'#001830', ground:'#003366', mtn:'#004080', accent:'#00bfff', accent2:'#87ceeb', stars:'#ffffff', emoji:'❄️⛄❄️', label:'Tundra Helada' };
+  else if (esBosque) cfg = { sky:'#001a00', ground:'#003300', mtn:'#004d00', accent:'#00aa00', accent2:'#66cc00', stars:'#90ee90', emoji:'🌲🌿🌲', label:'Bosque Mágico' };
+  else if (esBatalla)cfg = { sky:'#1a0a00', ground:'#3d1a00', mtn:'#5c2800', accent:'#cc0000', accent2:'#ff4444', stars:'#ffcc00', emoji:'⚔️💥⚔️', label:'¡Batalla Épica!' };
+  else if (esTesoro) cfg = { sky:'#1a1400', ground:'#3d3000', mtn:'#5c4800', accent:'#daa520', accent2:'#ffd700', stars:'#fff8dc', emoji:'✨💰✨', label:'¡Victoria!' };
+  else if (esOscuro) cfg = { sky:'#050008', ground:'#0d0015', mtn:'#15002a', accent:'#6600cc', accent2:'#9933ff', stars:'#cc99ff', emoji:'🌙👻🌙', label:'Sombras Oscuras' };
+  else if (esPueblo) cfg = { sky:'#000d1a', ground:'#001529', mtn:'#002040', accent:'#4488cc', accent2:'#66aaee', stars:'#aaccff', emoji:'🏘️🏰🏘️', label:'Pueblo Aventurero' };
+  else               cfg = { sky:'#05001a', ground:'#0d0033', mtn:'#15004d', accent:'#7c6df5', accent2:'#a088ff', stars:'#ccbbff', emoji:'🐉⚡🐉', label:'Mundo de Monstruos' };
+
+  const estrellas = Array.from({length:30}, (_,i) => {
+    const x = (i * 137 + 50) % 780 + 10;
+    const y = (i * 97 + 20) % 80 + 10;
+    const r = 0.5 + (i % 3) * 0.5;
+    const op = 0.4 + (i % 5) * 0.12;
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="${cfg.stars}" opacity="${op}"/>`;
+  }).join('');
+
+  const arboles = esBosque ? Array.from({length:6}, (_,i) => {
+    const x = 60 + i * 130;
+    const h = 40 + (i%3)*20;
+    return `<polygon points="${x},${170-h} ${x-18},170 ${x+18},170" fill="${cfg.accent2}" opacity="0.7"/>
+            <rect x="${x-4}" y="170" width="8" height="20" fill="#4a2800" opacity="0.8"/>`;
+  }).join('') : '';
+
+  const llamas = esFuego ? Array.from({length:8}, (_,i) => {
+    const x = 80 + i * 95;
+    return `<ellipse cx="${x}" cy="165" rx="12" ry="25" fill="${cfg.accent}" opacity="0.6"/>
+            <ellipse cx="${x}" cy="162" rx="7" ry="18" fill="${cfg.accent2}" opacity="0.8"/>`;
+  }).join('') : '';
+
+  const copos = esNieve ? Array.from({length:15}, (_,i) => {
+    const x = (i * 53 + 30) % 760 + 20;
+    const y = (i * 71 + 10) % 150 + 10;
+    return `<text x="${x}" y="${y}" font-size="14" opacity="0.6" fill="white">❄</text>`;
+  }).join('') : '';
+
+  const espadas = esBatalla ?
+    `<text x="370" y="120" font-size="50" text-anchor="middle" opacity="0.85">⚔️</text>
+     <ellipse cx="400" cy="145" rx="60" ry="8" fill="${cfg.accent}" opacity="0.3"/>` : '';
+
+  const id = 'g' + Date.now();
+  const svg = `<svg viewBox="0 0 800 220" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:200px;display:block;">
+    <defs>
+      <radialGradient id="${id}sky" cx="50%" cy="30%" r="70%">
+        <stop offset="0%" stop-color="${cfg.accent}" stop-opacity="0.3"/>
+        <stop offset="100%" stop-color="${cfg.sky}"/>
+      </radialGradient>
+      <linearGradient id="${id}gnd" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${cfg.mtn}"/>
+        <stop offset="100%" stop-color="${cfg.ground}"/>
+      </linearGradient>
+    </defs>
+
+    <rect width="800" height="220" fill="url(#${id}sky)"/>
+    ${estrellas}
+
+    <polygon points="0,220 80,100 160,150 240,80 320,130 400,60 480,110 560,75 640,125 720,85 800,115 800,220"
+             fill="url(#${id}gnd)" opacity="0.9"/>
+    <polygon points="0,220 100,140 200,170 300,120 400,155 500,115 600,150 700,125 800,145 800,220"
+             fill="${cfg.ground}" opacity="0.95"/>
+
+    ${arboles}${llamas}${copos}${espadas}
+
+    <text x="400" y="108" font-size="42" text-anchor="middle" dominant-baseline="middle">${cfg.emoji}</text>
+
+    <rect x="0" y="178" width="800" height="42" fill="rgba(0,0,0,0.65)"/>
+    <text x="400" y="204" font-size="13" text-anchor="middle" fill="${cfg.accent2}"
+          font-family="'Press Start 2P',monospace">${cfg.label}</text>
+  </svg>`;
+
+  let svgContainer = document.getElementById('svg-ilustracion');
+  if (!svgContainer) {
+    svgContainer = document.createElement('div');
+    svgContainer.id = 'svg-ilustracion';
+    panel.insertBefore(svgContainer, loading);
+  }
+  svgContainer.innerHTML = svg;
+}
+
+let synth = window.speechSynthesis;
+let vozActiva = false;
+let ultimoTexto = '';
+
+function toggleVoz() {
+  vozActiva = !vozActiva;
+  const btn = document.getElementById('btn-voz');
+  if (vozActiva) {
+    btn.textContent = '🔇 Voz ON';
+    btn.classList.add('activo');
+    if (ultimoTexto) leerAhora(ultimoTexto);
+  } else {
+    btn.textContent = '🔊 Voz';
+    btn.classList.remove('activo');
+    synth.cancel();
+  }
+  console.log('[VOZ] vozActiva:', vozActiva);
+}
+
+function leerTexto(texto) {
+  ultimoTexto = texto;
+  if (!vozActiva) {
+    console.log('[VOZ] voz no activa, texto guardado para cuando se active');
+    return;
+  }
+  leerAhora(texto);
+}
+
+function leerAhora(texto) {
+  synth.cancel();
+  const limpio = texto
+    .replace(/\*\*/g, '')
+    .replace(/[^\w\s.,!?áéíóúñüÁÉÍÓÚÑÜ¿¡\n]/g, ' ')
+    .trim();
+
+  console.log('[VOZ] intentando leer:', limpio.substring(0, 60));
+
+  const u = new SpeechSynthesisUtterance(limpio);
+  u.lang = 'es-ES';
+  u.rate = 1.05;
+  u.pitch = 1;
+  u.volume = 1;
+
+  const voces = synth.getVoices();
+  console.log('[VOZ] voces disponibles:', voces.length);
+  const vozEsp = voces.find(v => v.lang === 'es-ES') ||
+                 voces.find(v => v.lang.startsWith('es'));
+  if (vozEsp) {
+    u.voice = vozEsp;
+    console.log('[VOZ] usando voz:', vozEsp.name);
+  }
+
+  u.onstart = () => console.log('[VOZ] ✓ audio iniciado');
+  u.onend = () => console.log('[VOZ] ✓ audio terminado');
+  u.onerror = (e) => console.error('[VOZ] ✗ error:', e.error);
+
+  synth.speak(u);
+}
+</script>
+</body>
+</html>
